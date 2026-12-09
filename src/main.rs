@@ -167,18 +167,18 @@ fn main() -> Result<()> {
 
 fn dispatch(cli: &Cli) -> Result<()> {
     match &cli.command {
-        Commands::Schedules(args) => schedules(&cli, args),
-        Commands::NextRun(args) => next_run(&cli, args),
-        Commands::Runs(args) => list_runs(&cli, args),
-        Commands::Run(args) => run(&cli, args),
-        Commands::Tasks(args) => tasks(&cli, args),
-        Commands::Task(args) => task(&cli, &args.task_id),
-        Commands::Pause(args) => patch_schedule(&cli, args, true),
-        Commands::Unpause(args) => patch_schedule(&cli, args, false),
-        Commands::Trigger(args) => trigger(&cli, args),
-        Commands::Logs(args) => logs(&cli, args),
+        Commands::Schedules(args) => schedules(cli, args),
+        Commands::NextRun(args) => next_run(cli, args),
+        Commands::Runs(args) => list_runs(cli, args),
+        Commands::Run(args) => run(cli, args),
+        Commands::Tasks(args) => tasks(cli, args),
+        Commands::Task(args) => task(cli, &args.task_id),
+        Commands::Pause(args) => patch_schedule(cli, args, true),
+        Commands::Unpause(args) => patch_schedule(cli, args, false),
+        Commands::Trigger(args) => trigger(cli, args),
+        Commands::Logs(args) => logs(cli, args),
         Commands::ConfigCheck(args) => config_check(&args.uri),
-        Commands::Raw(args) => raw_airflow(&cli, args),
+        Commands::Raw(args) => raw_airflow(cli, args),
     }
 }
 
@@ -435,10 +435,10 @@ struct TokenResponse {
 }
 
 fn load_access_token(client: &Client) -> Result<String> {
-    if let Ok(token) = std::env::var("GOOGLE_OAUTH_ACCESS_TOKEN") {
-        if !token.trim().is_empty() {
-            return Ok(token);
-        }
+    if let Ok(token) = std::env::var("GOOGLE_OAUTH_ACCESS_TOKEN")
+        && !token.trim().is_empty()
+    {
+        return Ok(token);
     }
 
     let adc = read_adc_credentials()?;
@@ -614,7 +614,7 @@ fn composer_base_command(cli: &Cli) -> Command {
 }
 
 fn logs(cli: &Cli, args: &LogsArgs) -> Result<()> {
-    let filter = build_log_filter(&cli.project, &args)?;
+    let filter = build_log_filter(&cli.project, args)?;
     let status = Command::new("gcloud")
         .args([
             "logging",
